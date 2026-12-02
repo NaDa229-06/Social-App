@@ -82,19 +82,24 @@ export default function Feed() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-4 px-4 py-4">
-      {/* Left: filters */}
-      <aside className="hidden lg:block lg:w-1/4">
-        <div className="sticky top-20 self-start">
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-3 py-4 sm:px-4 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[14rem_minmax(0,1fr)_19rem] xl:grid-cols-[16rem_minmax(0,1fr)_20rem]">
+      {/* Left: filters (desktop) */}
+      <aside className="hidden lg:block">
+        <div className="sticky top-20">
           <FeedSidebar active={tab} onChange={setTab} />
         </div>
       </aside>
 
       {/* Middle: create post + posts */}
-      <main className="flex w-full flex-col gap-4 lg:w-2/4">
-
+      <main className="flex min-w-0 flex-col gap-4">
+        {/* Tabs as a horizontal bar on small/medium screens */}
         <div className="lg:hidden">
-          <FeedSidebar active={tab} onChange={setTab} />
+          <FeedSidebar active={tab} onChange={setTab} horizontal />
+        </div>
+
+        {/* Suggestions on phones (collapsible) */}
+        <div className="md:hidden">
+          <SuggestedFriends collapsible />
         </div>
 
         <CreatePost user={me} onCreated={handleCreated} />
@@ -120,9 +125,9 @@ export default function Feed() {
           ))}
       </main>
 
-      {/* Right: suggestions */}
-      <aside className="hidden lg:block lg:w-1/4">
-        <div className="sticky top-20 self-start">
+      {/* Right: suggestions (tablet & desktop) */}
+      <aside className="hidden md:block">
+        <div className="sticky top-20">
           <SuggestedFriends />
         </div>
       </aside>

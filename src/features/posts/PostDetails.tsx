@@ -38,7 +38,7 @@ export default function PostDetails() {
   }, [id]);
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6">
+    <div className="mx-auto w-full max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
       {/* Back button */}
       <button
         type="button"

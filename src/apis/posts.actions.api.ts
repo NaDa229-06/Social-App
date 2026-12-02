@@ -16,11 +16,11 @@ export async function getHomeFeed(params: { only?: string; limit?: number } = { 
 }
 
 // POST Create Post 
-export async function createPost(body: string, image?: File, privacy = "public") {
+export async function createPost(body: string, image?: File, privacy? : string) {
   const formData = new FormData();
   if (body) formData.append("body", body);
   if (image) formData.append("image", image);
-  formData.append("privacy", privacy);
+  if (privacy) formData.append("privacy", privacy);
   const { data } = await axios.post(`${BASE_URL}/posts`, formData, { headers: authHeaders() });
   return data;
 }

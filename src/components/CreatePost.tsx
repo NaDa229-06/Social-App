@@ -1,8 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { FiImage, FiSend, FiX } from "react-icons/fi";
+import {
+  FiCheck,
+  FiChevronDown,
+  FiGlobe,
+  FiImage,
+  FiLock,
+  FiSend,
+  FiUsers,
+  FiX,
+} from "react-icons/fi";
 import { toast } from "react-toastify";
 import { createPost } from "../apis/posts.actions.api";
 import type { Post } from "../interfaces/post.interface";
+
+const privacyOptions = [
+  { value: "public", label: "Public", hint: "Anyone can see this post", icon: FiGlobe },
+  { value: "following", label: "Followers", hint: "Only your followers", icon: FiUsers },
+  { value: "only_me", label: "Only me", hint: "Only you can see it", icon: FiLock },
+] as const;
 
 interface CreatePostProps {
   user: { name: string; photo?: string } | null;
@@ -18,6 +33,31 @@ export default function CreatePost({ user, onCreated }: CreatePostProps) {
   const [privacy, setPrivacy] = useState("public");
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const privacyRef = useRef<HTMLDivElement>(null);
+
+  const current =
+    privacyOptions.find((o) => o.value === privacy) ?? privacyOptions[0];
+  const CurrentIcon = current.icon;
+
+  // Close privacy menu on outside click / Escape
+  useEffect(() => {
+    if (!privacyOpen) return;
+    function onClick(e: MouseEvent) {
+      if (privacyRef.current && !privacyRef.current.contains(e.target as Node)) {
+        setPrivacyOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setPrivacyOpen(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [privacyOpen]);
 
   useEffect(() => {
     if (!image) {
@@ -50,29 +90,83 @@ export default function CreatePost({ user, onCreated }: CreatePostProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-5 shadow-md">
+    <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-4 shadow-md sm:p-5">
       {/* User + privacy */}
       <div className="flex items-center gap-3">
         <img
           src={me?.photo}
           alt={me?.name}
-          className="h-12 w-12 rounded-full object-cover"
+          className="h-11 w-11 shrink-0 rounded-full object-cover sm:h-12 sm:w-12"
         />
-        <div>
-          <p className="font-bold">{me?.name}</p>
-        
-            <select
-            value={privacy}
-            onChange={(e) => setPrivacy(e.target.value)}
-            className="text-sm  text-center text-gray-500 outline-none border-none rounded-full bg-slate-100 px-1"
-          >
-            <option value="public">Public</option>
-            <option value="following">Followers</option>
-            <option value="only_me">Only me</option>
-          </select>
-         
-          
-          
+        <div className="min-w-0">
+          <p className="truncate font-bold">{me?.name}</p>
+
+          <div className="relative mt-0.5" ref={privacyRef}>
+            <button
+              type="button"
+              onClick={() => setPrivacyOpen((o) => !o)}
+              aria-haspopup="listbox"
+              aria-expanded={privacyOpen}
+              title="Choose who can see your post"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                privacyOpen
+                  ? "border-blue-200 bg-blue-50 text-blue-700"
+                  : "border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              <CurrentIcon size={13} />
+              {current.label}
+              <FiChevronDown
+                size={13}
+                className={`transition-transform duration-200 ${privacyOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            <ul
+              role="listbox"
+              className={`absolute left-0 top-full z-20 mt-2 w-64 max-w-[calc(100vw-3rem)] origin-top-left rounded-2xl border border-slate-100 bg-white p-2 shadow-xl transition duration-150 ${
+                privacyOpen
+                  ? "visible scale-100 opacity-100"
+                  : "invisible scale-95 opacity-0"
+              }`}
+            >
+              <li className="px-3 pt-1 pb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+                Who can see your post?
+              </li>
+              {privacyOptions.map(({ value, label, hint, icon: Icon }) => {
+                const active = value === privacy;
+                return (
+                  <li key={value}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        setPrivacy(value);
+                        setPrivacyOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                        active ? "bg-blue-50" : "hover:bg-slate-100"
+                      }`}
+                    >
+                      <span
+                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${
+                          active ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        <Icon size={16} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-slate-800">{label}</span>
+                        <span className="block truncate text-xs text-slate-500">{hint}</span>
+                      </span>
+                      {active && <FiCheck className="shrink-0 text-blue-600" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -81,7 +175,7 @@ export default function CreatePost({ user, onCreated }: CreatePostProps) {
         onChange={(e) => setBody(e.target.value)}
         placeholder={`What's on your mind, ${me?.name?.trim() ?? ""}?`}
         rows={4}
-        className="mt-4 w-full resize-none rounded-2xl bg-gray-50 p-4 outline-none border-gray-300"
+        className="mt-4 w-full resize-none rounded-2xl border-gray-300 bg-gray-50 p-3 outline-none sm:p-4"
       />
 
       {/* Image preview */}
@@ -122,7 +216,7 @@ export default function CreatePost({ user, onCreated }: CreatePostProps) {
         <button
           type="submit"
           disabled={!canPost}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 font-semibold text-white disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 sm:px-6"
         >
           {sending ? "Posting..." : "Post"} <FiSend size={16} />
         </button>

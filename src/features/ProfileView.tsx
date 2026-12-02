@@ -153,6 +153,7 @@ export default function ProfileView({
       </section>
 
       {/* Tabs */}
+      { isOwner && 
       <div className="mt-4 flex gap-2 rounded-xl bg-white p-1.5 shadow-sm">
         {(
           [
@@ -173,7 +174,7 @@ export default function ProfileView({
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Posts mine OR saved */}
       <div className="mt-4 flex flex-col gap-4">

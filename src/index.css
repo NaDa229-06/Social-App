@@ -5,7 +5,46 @@
 @source "../node_modules/flowbite";
 @source "../node_modules/flowbite-react/**/*.mjs";
 
-body{
- font-family: "Cairo", sans-serif;
- background-color:#F0F2F5;
+/*
+  Fluid root font-size: Tailwind sizes are all in rem, so scaling the root
+  makes text, spacing and components grow/shrink smoothly between
+  ~14px on small phones and 16px on desktops (no sudden jumps).
+*/
+html {
+  font-size: clamp(0.875rem, 0.8rem + 0.25vw, 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Cairo", sans-serif;
+  background-color: #f0f2f5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Hide scrollbar for horizontally scrollable tab bars */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

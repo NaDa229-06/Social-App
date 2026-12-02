@@ -6,10 +6,11 @@ function authHeaders() {
 
 
 // GET Get Follow Suggestions
-export async function getFollowSuggestions(limit = 5) {
+// q (optional) is forwarded so the backend can search by name/username when it supports it
+export async function getFollowSuggestions(limit = 5, q?: string) {
   const { data } = await  axios.get(`${import.meta.env.VITE_BASE_URL}/users/suggestions`, {
     headers: authHeaders(),
-    params: { limit },
+    params: { limit, ...(q ? { q } : {}) },
   });
   return data;
 }

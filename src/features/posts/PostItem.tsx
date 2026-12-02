@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CiGlobe } from "react-icons/ci";
+import { FiGlobe, FiLock, FiUsers } from "react-icons/fi";
 import { IoIosMore, IoMdRepeat } from "react-icons/io";
 import { MdBookmark, MdBookmarkBorder } from "react-icons/md";
 import { FaEdit, FaRegTrashAlt, FaRegComment } from "react-icons/fa";
@@ -169,7 +169,7 @@ export default function PostItem({
     "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-base hover:bg-gray-100";
 
   return (
-    <article className="w-full min-w-0 rounded-2xl bg-white px-3 pt-4 pb-2 sm:px-5 sm:pt-5">
+    <article className="w-full min-w-0 rounded-2xl bg-white shadow-sm px-3 pt-4 pb-2 sm:px-5 sm:pt-5">
       {/* Header */}
       <header className="relative flex items-center gap-3 sm:gap-3.5">
         <img
@@ -189,8 +189,18 @@ export default function PostItem({
             <span className="text-gray-500">. {timeAgo(post.createdAt)}</span>
             <span>·</span>
             <span className="inline-flex items-center gap-1">
-              <CiGlobe size={14} />
-              {post.privacy}
+              {post.privacy === "only_me" ? (
+                <FiLock size={12} />
+              ) : post.privacy === "following" ? (
+                <FiUsers size={12} />
+              ) : (
+                <FiGlobe size={12} />
+              )}
+              {post.privacy === "only_me"
+                ? "Only me"
+                : post.privacy === "following"
+                  ? "Followers"
+                  : "Public"}
             </span>
           </div>
         </div>
